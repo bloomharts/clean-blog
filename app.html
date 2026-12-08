@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tallest Peak</title>
+<style>
+  :root {
+    --rust: #C2622D;
+    --rust-dark: #9E4A1E;
+    --ink: #2B2622;
+    --muted: #6F655D;
+    --paper: #F7F1EA;
+    --card: #FFFFFF;
+    --line: #E4D9CD;
+    --good: #3F7D4E;
+    --bad: #B23A2E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Lora", Georgia, serif;
+    color: var(--ink);
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    min-height: 38vh;
+    padding: 4rem 1rem 5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    background:
+      linear-gradient(rgba(20,20,25,.3), rgba(20,20,25,.45)),
+      url('assets/img/mountains-bg.jpg') center 45%/cover;
+  }
+  header h1 {
+    margin: 0;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    letter-spacing: -.5px;
+  }
+  header p { margin: .5rem 0 0; font-size: 1.1rem; opacity: .95; }
+
+  main {
+    width: 100%;
+    max-width: 820px;
+    padding: 0 1rem 1.5rem;
+    margin-top: -2rem;
+  }
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .75rem 1.1rem;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-size: .95rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,.06);
+  }
+  .status b { color: var(--rust); font-size: 1.1rem; }
+  .lives { color: var(--bad); font-size: 1.2rem; letter-spacing: .1em; }
+  .lives .lost { color: var(--line); }
+  .lives.shake { animation: shake .4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .units {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .units button {
+    border: 0;
+    background: transparent;
+    padding: .3rem .8rem;
+    font: inherit;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .units button[aria-pressed="true"] { background: var(--rust); color: #fff; }
+
+  .prompt {
+    text-align: center;
+    font-size: 1.35rem;
+    margin: 1.8rem 0 1.2rem;
+  }
+  .peaks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .peak {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .35rem;
+    padding: 0 0 1rem;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .peak:hover:not(:disabled), .peak:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--rust);
+    box-shadow: 0 8px 20px rgba(194,98,45,.18);
+    outline: none;
+  }
+  .peak:disabled { cursor: default; }
+  .peak .photo {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    display: block;
+    background: var(--line);
+    margin-bottom: .5rem;
+  }
+  .peak .name {
+    padding: 0 .8rem;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  .peak .where { padding: 0 .8rem; color: var(--muted); font-size: .95rem; }
+  .peak .height {
+    min-height: 1.6rem;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--rust-dark);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .revealed .height { opacity: 1; }
+  .bar {
+    width: calc(100% - 2rem);
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--rust);
+    transition: width .7s ease-out;
+  }
+  .peak .key {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    line-height: 1.7rem;
+    border-radius: 50%;
+    background: rgba(0,0,0,.6);
+    color: #fff;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+  }
+  .peak.correct { border-color: var(--good); }
+  .peak.wrong { border-color: var(--bad); }
+  .peak .tag {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    padding: .2rem .7rem;
+    border-radius: 999px;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .peak.correct .tag { background: var(--good); }
+  .peak.wrong .tag { background: var(--bad); }
+
+  .feedback {
+    min-height: 1.6rem;
+    margin: 1.3rem 0 .8rem;
+    text-align: center;
+    font-size: 1.1rem;
+  }
+  .fact {
+    margin: 0 auto 1rem;
+    max-width: 620px;
+    padding: .9rem 1.1rem;
+    background: #FFF7EE;
+    border-left: 4px solid var(--rust);
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .fact b {
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    color: var(--rust-dark);
+  }
+  .actions { text-align: center; }
+  .btn {
+    border: 0;
+    border-radius: 8px;
+    padding: .8rem 1.6rem;
+    background: var(--rust);
+    color: #fff;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: .95rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn:hover, .btn:focus-visible { background: var(--rust-dark); outline: none; }
+  .hidden { display: none !important; }
+
+  .end {
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 2.2rem 1.2rem;
+    margin-top: 1.8rem;
+  }
+  .end .big {
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-size: 3.2rem;
+    font-weight: 800;
+    color: var(--rust);
+    margin: .3rem 0;
+  }
+  .end p { margin: .4rem 0 1.4rem; color: var(--muted); }
+  .hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 1rem 0 0; }
+
+  .credits {
+    margin-top: 2rem;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+  .credits summary { cursor: pointer; text-align: center; }
+  .credits ul { columns: 2; column-gap: 2rem; padding-left: 1.2rem; }
+  .credits li { margin-bottom: .3rem; break-inside: avoid; }
+  .credits a { color: var(--rust-dark); }
+
+  @media (max-width: 540px) {
+    .peaks { gap: .7rem; }
+    .peak .photo { height: 105px; }
+    .peak .name { font-size: 1rem; }
+    .peak .where { font-size: .8rem; }
+    .peak .height { font-size: .95rem; }
+    .status { flex-wrap: wrap; justify-content: center; }
+    .credits ul { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tallest Peak</h1>
+  <p>Four mountains. Only one is the tallest. You have 3 lives. How far can you climb?</p>
+</header>
+
+<main>
+  <div class="status">
+    <span>Round <b id="round">1</b></span>
+    <span>Score <b id="score">0</b></span>
+    <span class="lives" id="lives" aria-label="3 lives left"></span>
+    <span>Best <b id="best">0</b></span>
+    <div class="units" role="group" aria-label="Units">
+      <button type="button" data-unit="ft" aria-pressed="true">ft</button>
+      <button type="button" data-unit="m" aria-pressed="false">m</button>
+    </div>
+  </div>
+
+  <section id="game">
+    <div class="prompt">Which peak is the tallest?</div>
+    <div class="peaks" id="peaks"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="fact hidden" id="fact"></div>
+    <div class="actions"><button class="btn hidden" id="next" type="button">Next</button></div>
+    <div class="hint">Tip: press 1, 2, 3 or 4 to pick, Enter for next.</div>
+  </section>
+
+  <section class="end hidden" id="end">
+    <div>Out of lives! You climbed</div>
+    <div class="big" id="final">0</div>
+    <p id="verdict"></p>
+    <button class="btn" id="again" type="button">Play again</button>
+  </section>
+
+  <details class="credits">
+    <summary>Photo credits</summary>
+    <ul id="credits"></ul>
+  </details>
+</main>
+
+<script>
+  // Heights in meters. Photos are from Wikimedia Commons (see "Photo credits").
+  const PEAKS = [
+    {"name": "Mount Everest", "where": "Nepal / China", "m": 8849, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg/500px-Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg", "credit": "Rdevany", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5,_2012.jpg", "fact": "Everest is the highest mountain above sea level. Edmund Hillary and Tenzing Norgay first reached the top in 1953."},
+    {"name": "K2", "where": "Pakistan / China", "m": 8611, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Chogori.jpg/500px-Chogori.jpg", "credit": "Zacharie Grossen", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Chogori.jpg", "fact": "K2 is nicknamed the “Savage Mountain” because it’s one of the hardest and most dangerous peaks to climb."},
+    {"name": "Kangchenjunga", "where": "Nepal / India", "m": 8586, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Kangchenjunga_PangPema.JPG/500px-Kangchenjunga_PangPema.JPG", "credit": "Tomabarker", "license": "CC BY 3.0", "source": "https://commons.wikimedia.org/wiki/File:Kangchenjunga_PangPema.JPG", "fact": "Kangchenjunga’s name is often translated as “Five Treasures of the Snow,” for its five high summits."},
+    {"name": "Lhotse", "where": "Nepal / China", "m": 8516, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Lhotse-fromChukhungRi.jpg/500px-Lhotse-fromChukhungRi.jpg", "credit": "Uwe Gille", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Lhotse-fromChukhungRi.jpg", "fact": "Lhotse is Everest’s next-door neighbor. The two are connected by a high pass called the South Col."},
+    {"name": "Makalu", "where": "Nepal / China", "m": 8485, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Mt._Makalu_Area%2C_Nepal_38.jpg/500px-Mt._Makalu_Area%2C_Nepal_38.jpg", "credit": "Indra Rai", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mt._Makalu_Area,_Nepal_38.jpg", "fact": "Makalu is famous for its sharp, four-sided pyramid shape."},
+    {"name": "Cho Oyu", "where": "Nepal / China", "m": 8188, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Chooyu.jpg/500px-Chooyu.jpg", "credit": "Robstar06 at German Wikipedia", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Chooyu.jpg", "fact": "Cho Oyu is considered one of the most approachable of the world’s 8,000-meter peaks."},
+    {"name": "Nanga Parbat", "where": "Pakistan", "m": 8126, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Fairy_Meadows_and_the_view_of_Nanga_Parbat.jpg/500px-Fairy_Meadows_and_the_view_of_Nanga_Parbat.jpg", "credit": "Imrankhakwani", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Fairy_Meadows_and_the_view_of_Nanga_Parbat.jpg", "fact": "Nanga Parbat’s Rupal Face is one of the tallest mountain walls on Earth."},
+    {"name": "Annapurna I", "where": "Nepal", "m": 8091, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/South_Face_of_Annapurna_I_%28Main%29.jpg/500px-South_Face_of_Annapurna_I_%28Main%29.jpg", "credit": "PrajwalMohan", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:South_Face_of_Annapurna_I_(Main).jpg", "fact": "In 1950, Annapurna I became the first 8,000-meter peak ever climbed."},
+    {"name": "Aconcagua", "where": "Argentina", "m": 6961, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Aconcagua2016.jpg/500px-Aconcagua2016.jpg", "credit": "Bjørn Christian Tørrissen", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Aconcagua2016.jpg", "fact": "Aconcagua is the highest mountain outside of Asia and the tallest in the Southern Hemisphere."},
+    {"name": "Ojos del Salado", "where": "Chile / Argentina", "m": 6893, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Ojos_del_Salado_looming_big_on_the_horizon.jpg/500px-Ojos_del_Salado_looming_big_on_the_horizon.jpg", "credit": "sergejf", "license": "CC BY-SA 2.0", "source": "https://commons.wikimedia.org/wiki/File:Ojos_del_Salado_looming_big_on_the_horizon.jpg", "fact": "Ojos del Salado is the highest volcano in the world."},
+    {"name": "Denali", "where": "Alaska, USA", "m": 6190, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Wonder_Lake_and_Denali.jpg/500px-Wonder_Lake_and_Denali.jpg", "credit": "Denali National Park and Preserve", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Wonder_Lake_and_Denali.jpg", "fact": "Denali is North America’s highest peak, and it rises about 18,000 ft from its base, more than Everest does."},
+    {"name": "Mount Logan", "where": "Yukon, Canada", "m": 5959, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Mount_Logan.jpg/500px-Mount_Logan.jpg", "credit": "Gerald Holdsworth", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Mount_Logan.jpg", "fact": "Mount Logan is the highest mountain in Canada."},
+    {"name": "Kilimanjaro", "where": "Tanzania", "m": 5895, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Kilimanjaro_from_Amboseli.jpg/500px-Kilimanjaro_from_Amboseli.jpg", "credit": "Sergey Pesterev", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg", "fact": "Kilimanjaro is Africa’s highest mountain and the tallest free-standing mountain in the world."},
+    {"name": "Mount Elbrus", "where": "Russia", "m": 5642, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Mount_Elbrus_%28cropped%29.jpg/500px-Mount_Elbrus_%28cropped%29.jpg", "credit": "Aleksandr Markin", "license": "CC BY-SA 2.0", "source": "https://commons.wikimedia.org/wiki/File:Mount_Elbrus_(cropped).jpg", "fact": "Elbrus is a dormant volcano with two summits, and it’s the highest mountain in Europe."},
+    {"name": "Pico de Orizaba", "where": "Mexico", "m": 5636, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Pico_de_Orizaba_desde_Hidalgo%2C_Puebla.jpg/500px-Pico_de_Orizaba_desde_Hidalgo%2C_Puebla.jpg", "credit": "México en Fotos", "license": "CC BY-SA 2.0", "source": "https://commons.wikimedia.org/wiki/File:Pico_de_Orizaba_desde_Hidalgo,_Puebla.jpg", "fact": "Pico de Orizaba is Mexico’s highest peak and the tallest volcano in North America."},
+    {"name": "Mount Kenya", "where": "Kenya", "m": 5199, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/MtKenya.jpg/500px-MtKenya.jpg", "credit": "Don Elvis Muraya", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:MtKenya.jpg", "fact": "The country of Kenya is named after this mountain."},
+    {"name": "Mount Ararat", "where": "Turkey", "m": 5137, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Mount_Ararat_and_the_Yerevan_skyline_in_spring_%2850mm%29.jpg/500px-Mount_Ararat_and_the_Yerevan_skyline_in_spring_%2850mm%29.jpg", "credit": "Սէրուժ Ուրիշեան (Serouj Ourishian)", "license": "CC BY 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Yerevan_skyline_in_spring_(50mm).jpg", "fact": "Mount Ararat is traditionally linked to the story of Noah’s Ark."},
+    {"name": "Vinson Massif", "where": "Antarctica", "m": 4892, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Mount_Vinson_from_NW_at_Vinson_Plateau_by_Christian_Stangl_%28flickr%29.jpg/500px-Mount_Vinson_from_NW_at_Vinson_Plateau_by_Christian_Stangl_%28flickr%29.jpg", "credit": "Christian Stangl", "license": "CC BY-SA 2.0", "source": "https://commons.wikimedia.org/wiki/File:Mount_Vinson_from_NW_at_Vinson_Plateau_by_Christian_Stangl_(flickr).jpg", "fact": "Vinson Massif is the highest mountain in Antarctica. It wasn’t climbed until 1966."},
+    {"name": "Puncak Jaya", "where": "Indonesia", "m": 4884, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Carstenzs_Piramida_Mountain.jpg/500px-Carstenzs_Piramida_Mountain.jpg", "credit": "Enda Kaban", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Carstenzs_Piramida_Mountain.jpg", "fact": "Puncak Jaya is the highest mountain on any island in the world."},
+    {"name": "Mont Blanc", "where": "France / Italy", "m": 4806, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Mont_Blanc_Aiguille.jpg/500px-Mont_Blanc_Aiguille.jpg", "credit": "Hseugut", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mont_Blanc_Aiguille.jpg", "fact": "Mont Blanc is the highest peak in the Alps. Its height shifts a little each year as its ice cap changes."},
+    {"name": "Matterhorn", "where": "Switzerland / Italy", "m": 4478, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Matterhorn_from_Domh%C3%BCtte_-_2.jpg/500px-Matterhorn_from_Domh%C3%BCtte_-_2.jpg", "credit": "chil (Camptocamp.org)", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg", "fact": "The Matterhorn’s famous pyramid shape inspired the Matterhorn Bobsleds ride at Disneyland."},
+    {"name": "Mount Whitney", "where": "California, USA", "m": 4421, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Mount_Whitney_2003-03-25.jpg/500px-Mount_Whitney_2003-03-25.jpg", "credit": "Geographer", "license": "CC BY 1.0", "source": "https://commons.wikimedia.org/wiki/File:Mount_Whitney_2003-03-25.jpg", "fact": "Mount Whitney is the highest point in the lower 48 states, and it’s less than 100 miles from Death Valley, the lowest."},
+    {"name": "Mount Elbert", "where": "Colorado, USA", "m": 4401, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Mt._Elbert.jpg/500px-Mt._Elbert.jpg", "credit": "Hogs555", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mt._Elbert.jpg", "fact": "Mount Elbert is the highest peak in the entire Rocky Mountains."},
+    {"name": "Mount Rainier", "where": "Washington, USA", "m": 4392, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Rainier20200906.jpg/500px-Rainier20200906.jpg", "credit": "Caleb Riston", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Rainier20200906.jpg", "fact": "Mount Rainier is an active volcano and the most glaciated peak in the lower 48 states."},
+    {"name": "Mount Shasta", "where": "California, USA", "m": 4322, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/MtShasta_aerial.JPG/500px-MtShasta_aerial.JPG", "credit": "Ewen Denney", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:MtShasta_aerial.JPG", "fact": "Mount Shasta is a huge volcano that towers over the surrounding land in Northern California."},
+    {"name": "Pikes Peak", "where": "Colorado, USA", "m": 4302, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Beautiful_Image_of_Pikes_Peak_%28IMG_0136%29.jpg/500px-Beautiful_Image_of_Pikes_Peak_%28IMG_0136%29.jpg", "credit": "Tokeamour", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Beautiful_Image_of_Pikes_Peak_(IMG_0136).jpg", "fact": "The view from Pikes Peak inspired Katharine Lee Bates to write “America the Beautiful.”"},
+    {"name": "Mauna Kea", "where": "Hawaii, USA", "m": 4207, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mauna_Kea_from_the_ocean.jpg/500px-Mauna_Kea_from_the_ocean.jpg", "credit": "Vadim Kurland", "license": "CC BY 2.0", "source": "https://commons.wikimedia.org/wiki/File:Mauna_Kea_from_the_ocean.jpg", "fact": "Measured from its base on the ocean floor, Mauna Kea is over 33,000 ft tall, taller than Everest!"},
+    {"name": "Grand Teton", "where": "Wyoming, USA", "m": 4199, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Grand_Teton_from_Hurricane_Pass_2026.jpg/500px-Grand_Teton_from_Hurricane_Pass_2026.jpg", "credit": "Joe Peacock", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Grand_Teton_from_Hurricane_Pass_2026.jpg", "fact": "Grand Teton is the highest peak in Grand Teton National Park."},
+    {"name": "Kings Peak", "where": "Utah, USA", "m": 4123, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Kings_Peak%2C_Uinta_Mountains%2C_Duchesne_County%2C_Utah%2C_USA_02.jpg/500px-Kings_Peak%2C_Uinta_Mountains%2C_Duchesne_County%2C_Utah%2C_USA_02.jpg", "credit": "John Sowell", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Kings_Peak,_Uinta_Mountains,_Duchesne_County,_Utah,_USA_02.jpg", "fact": "Kings Peak, in the Uinta Mountains, is the highest point in Utah."},
+    {"name": "Mount Fuji", "where": "Japan", "m": 3776, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/500px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg", "credit": "Suicasmo", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg", "fact": "Mount Fuji is Japan’s highest mountain. It’s an active volcano that last erupted in 1707."},
+    {"name": "Aoraki / Mount Cook", "where": "New Zealand", "m": 3724, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Aoraki_Mount_Cook.JPG/500px-Aoraki_Mount_Cook.JPG", "credit": "C.M. Lynch", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Aoraki_Mount_Cook.JPG", "fact": "Aoraki is New Zealand’s highest mountain. Aoraki is its Māori name."},
+    {"name": "Mount Timpanogos", "where": "Utah, USA", "m": 3582, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Mount_Timpanogos_-_01-07-08.jpg/500px-Mount_Timpanogos_-_01-07-08.jpg", "credit": "a4gpa from Provo, UT, USA", "license": "CC BY-SA 2.0", "source": "https://commons.wikimedia.org/wiki/File:Mount_Timpanogos_-_01-07-08.jpg", "fact": "Mount Timpanogos towers over Utah Valley, just north of BYU. Timpanogos Cave National Monument is on its slopes."},
+    {"name": "Mount Olympus", "where": "Greece", "m": 2918, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Olympus_National_Park_30.jpg/500px-Olympus_National_Park_30.jpg", "credit": "kallerna", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Olympus_National_Park_30.jpg", "fact": "In Greek mythology, Mount Olympus was the home of the gods."},
+    {"name": "Mount Olympus", "where": "Utah, USA", "m": 2751, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Mount_Olympus_Utah.jpg/500px-Mount_Olympus_Utah.jpg", "credit": "Cory Maylett", "license": "CC BY-SA 3.0", "source": "https://commons.wikimedia.org/wiki/File:Mount_Olympus_Utah.jpg", "fact": "Utah’s Mount Olympus rises right above the Salt Lake Valley and is a favorite local hike."},
+    {"name": "Mount Kosciuszko", "where": "Australia", "m": 2228, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Kosciuszko_main_range_from_Scammel_Spur_Lookout_%28cropped%29.jpg/500px-Kosciuszko_main_range_from_Scammel_Spur_Lookout_%28cropped%29.jpg", "credit": "Thennicke", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Kosciuszko_main_range_from_Scammel_Spur_Lookout_(cropped).jpg", "fact": "Mount Kosciuszko is mainland Australia’s highest peak, and one of the easiest of the Seven Summits to hike."},
+    {"name": "Ben Nevis", "where": "Scotland", "m": 1345, "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/BenNevis2005.jpg/500px-BenNevis2005.jpg", "credit": "Thincat", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:BenNevis2005.jpg", "fact": "Ben Nevis is the highest mountain in the British Isles."}
+  ];
+  const CHOICES = 4;
+  const START_LIVES = 3;
+  const MAX_M = 8849;
+
+  const $ = (id) => document.getElementById(id);
+  const peaksEl = $("peaks"), feedbackEl = $("feedback"), factEl = $("fact"), nextBtn = $("next");
+
+  let unit = localStorage.getItem("tp-unit") || "ft";
+  let best = Number(localStorage.getItem("tp-best-lives")) || 0;
+  let round, score, lives, choices, answered, used, pick;
+
+  const fmt = (m) => unit === "ft"
+    ? Math.round(m * 3.28084).toLocaleString() + " ft"
+    : m.toLocaleString() + " m";
+
+  // Pick CHOICES different peaks, avoiding ones already shown recently.
+  function pickChoices() {
+    if (PEAKS.length - used.size < CHOICES) used.clear();
+    const pool = PEAKS.filter(p => !used.has(p));
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const set = pool.slice(0, CHOICES);
+    set.forEach(p => used.add(p));
+    return set;
+  }
+
+  const tallestIndex = () =>
+    choices.reduce((best, p, i) => p.m > choices[best].m ? i : best, 0);
+
+  function feedbackText() {
+    const w = tallestIndex();
+    const tallest = choices[w];
+    if (pick === w) {
+      const runnerUp = choices.filter((_, i) => i !== w).sort((a, b) => b.m - a.m)[0];
+      return `Correct! ${tallest.name} is the tallest, ${fmt(tallest.m - runnerUp.m)} taller than ${runnerUp.name}.`;
+    }
+    const mine = choices[pick];
+    return `Not quite. ${tallest.name} is the tallest, ${fmt(tallest.m - mine.m)} taller than your pick, ${mine.name}.`;
+  }
+
+  function renderLives() {
+    const el = $("lives");
+    el.innerHTML = "";
+    for (let i = 0; i < START_LIVES; i++) {
+      const heart = document.createElement("span");
+      heart.textContent = "♥";
+      if (i >= lives) heart.className = "lost";
+      el.appendChild(heart);
+    }
+    el.setAttribute("aria-label", `${lives} ${lives === 1 ? "life" : "lives"} left`);
+  }
+
+  function render() {
+    peaksEl.innerHTML = "";
+    choices.forEach((p, i) => {
+      const btn = document.createElement("button");
+      btn.className = "peak";
+      btn.type = "button";
+      btn.innerHTML = `
+        <img class="photo" alt="">
+        <span class="key" aria-hidden="true">${i + 1}</span>
+        <span class="tag hidden"></span>
+        <span class="name"></span>
+        <span class="where"></span>
+        <span class="height"></span>
+        <span class="bar"><span></span></span>`;
+      btn.querySelector(".photo").src = p.img;
+      btn.querySelector(".photo").alt = `${p.name}, ${p.where}`;
+      btn.querySelector(".name").textContent = p.name;
+      btn.querySelector(".where").textContent = p.where;
+      btn.querySelector(".height").textContent = fmt(p.m);
+      btn.addEventListener("click", () => choose(i));
+      peaksEl.appendChild(btn);
+    });
+    $("round").textContent = round;
+    $("score").textContent = score;
+    $("best").textContent = best;
+    renderLives();
+  }
+
+  function choose(i) {
+    if (answered) return;
+    answered = true;
+    pick = i;
+    const winner = tallestIndex();
+    const right = i === winner;
+    if (right) {
+      score++;
+    } else {
+      lives--;
+      const el = $("lives");
+      el.classList.remove("shake");
+      void el.offsetWidth; // restart the animation
+      el.classList.add("shake");
+    }
+
+    [...peaksEl.children].forEach((card, idx) => {
+      card.disabled = true;
+      card.classList.add("revealed");
+      card.querySelector(".bar span").style.width = (choices[idx].m / MAX_M * 100) + "%";
+      const tag = card.querySelector(".tag");
+      if (idx === winner) {
+        card.classList.add("correct");
+        tag.textContent = "Tallest";
+        tag.classList.remove("hidden");
+      } else if (idx === i) {
+        card.classList.add("wrong");
+        tag.textContent = "Your pick";
+        tag.classList.remove("hidden");
+      }
+    });
+
+    feedbackEl.textContent = feedbackText();
+    factEl.innerHTML = "<b>Fun fact:</b> ";
+    factEl.appendChild(document.createTextNode(choices[winner].fact));
+    factEl.classList.remove("hidden");
+    $("score").textContent = score;
+    renderLives();
+    nextBtn.textContent = lives === 0 ? "See results" : "Next";
+    nextBtn.classList.remove("hidden");
+    nextBtn.focus();
+  }
+
+  function next() {
+    if (lives === 0) return finish();
+    round++;
+    startRound();
+  }
+
+  function startRound() {
+    answered = false;
+    choices = pickChoices();
+    feedbackEl.textContent = "";
+    factEl.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    render();
+  }
+
+  function finish() {
+    const newBest = score > best;
+    if (newBest) {
+      best = score;
+      localStorage.setItem("tp-best-lives", best);
+    }
+    $("game").classList.add("hidden");
+    $("end").classList.remove("hidden");
+    $("final").textContent = `${score} ${score === 1 ? "peak" : "peaks"}`;
+    $("best").textContent = best;
+    $("verdict").textContent = (newBest && score > 0 ? "New personal best! " : "") + (
+      score >= 15 ? "Summit legend! You really know your mountains." :
+      score >= 8  ? "Excellent climbing. You're almost to the top." :
+      score >= 4  ? "Solid ascent. A few more trips and you'll be a pro." :
+                    "Base camp for now. Lace up and try again!");
+    $("again").focus();
+  }
+
+  function newGame() {
+    round = 1; score = 0; lives = START_LIVES; used = new Set();
+    $("end").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    startRound();
+  }
+
+  function setUnit(u) {
+    unit = u;
+    localStorage.setItem("tp-unit", u);
+    document.querySelectorAll(".units button").forEach(b =>
+      b.setAttribute("aria-pressed", b.dataset.unit === u));
+    [...peaksEl.children].forEach((card, idx) =>
+      card.querySelector(".height").textContent = fmt(choices[idx].m));
+    if (answered) feedbackEl.textContent = feedbackText();
+  }
+
+  function renderCredits() {
+    const list = $("credits");
+    PEAKS.forEach(p => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = p.source;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = `${p.name} (${p.where})`;
+      li.appendChild(a);
+      li.appendChild(document.createTextNode(`: ${p.credit}, ${p.license}`));
+      list.appendChild(li);
+    });
+  }
+
+  document.querySelectorAll(".units button").forEach(b =>
+    b.addEventListener("click", () => setUnit(b.dataset.unit)));
+  nextBtn.addEventListener("click", next);
+  $("again").addEventListener("click", newGame);
+  document.addEventListener("keydown", (e) => {
+    if ($("game").classList.contains("hidden")) return;
+    const n = Number(e.key);
+    if (!answered && n >= 1 && n <= CHOICES) choose(n - 1);
+  });
+
+  renderCredits();
+  newGame();
+  setUnit(unit);
+</script>
+</body>
+</html>

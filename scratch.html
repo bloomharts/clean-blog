@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Outside: Hiking &amp; Exploring the Outdoors</title>
+
+    <!-- Google Fonts: Merriweather (headings) + Source Sans 3 (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- REQUIRED: my own from-scratch stylesheet -->
+    <link rel="stylesheet" href="scratch.css">
+</head>
+<body>
+
+    <!-- REQUIRED: on-page anchor target (the "Back to top" link at the bottom jumps here) -->
+    <div id="top"></div>
+
+    <!-- REQUIRED: navigation back to the professional (Clean Blog) pages -->
+    <nav class="site-nav">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html">Bloom Hartsfield</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="app.html">Web App</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- REQUIRED DIV #1: .hero positions and styles the title block and image -->
+    <!-- REQUIRED: image not from the Bootstrap theme -->
+    <div class="hero">
+        <img class="hero-img" src="images/dolomites.jpg"
+             alt="Jagged peaks of the Dolomites seen from Seceda in northern Italy, with snowy rock cliffs, a forested valley, and puffy clouds overhead">
+        <div class="hero-text">
+            <h1>Get Outside</h1>
+            <p>Lace up your boots, find a trail, and see where it takes you.</p>
+        </div>
+    </div>
+
+    <!-- REQUIRED DIV #2: .container centers the page content and limits its width -->
+    <div class="container">
+
+        <!-- REQUIRED: on-page anchors (table of contents linking to each section's id) -->
+        <div class="card toc">
+            <h2>On this page</h2>
+            <ul>
+                <li><a href="#benefits">Why get outdoors?</a></li>
+                <li><a href="#plan">Plan your first hike</a></li>
+                <li><a href="#video">Watch: life on the trail</a></li>
+                <li><a href="#data">Explore the data</a></li>
+            </ul>
+        </div>
+
+        <!-- Benefits section -->
+        <section id="benefits" class="section">
+            <h2>Why get outdoors?</h2>
+            <p class="lead">
+                You don't need to climb a famous peak to feel the difference. Even a short walk
+                on a local trail can do a lot for your body and your mind.
+            </p>
+
+            <!-- REQUIRED DIV #3: .card-grid lays out the benefit cards with CSS grid -->
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Physical health</h3>
+                    <p>Hiking is great exercise for your heart and lungs, and walking on uneven ground builds strength and balance.</p>
+                </div>
+                <div class="card">
+                    <h3>Less stress</h3>
+                    <p>Time in nature helps many people feel calmer and more relaxed, and it's a welcome break from screens and busy schedules.</p>
+                </div>
+                <div class="card">
+                    <h3>Better sleep</h3>
+                    <p>Daylight and physical activity both help keep your body clock on track, which can make it easier to sleep well at night.</p>
+                </div>
+                <div class="card">
+                    <h3>Creativity &amp; focus</h3>
+                    <p>Stepping away from everyday distractions gives your mind room to wander, and many people come back from a hike thinking more clearly.</p>
+                </div>
+                <div class="card">
+                    <h3>Connection</h3>
+                    <p>Hiking with friends or family is an easy way to spend real time together, talk, and make memories.</p>
+                </div>
+                <div class="card">
+                    <h3>Vitamin D</h3>
+                    <p>Sunlight helps your body make vitamin D, which supports healthy bones. Just remember the sunscreen!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Plan your first hike section -->
+        <section id="plan" class="section">
+            <h2>Plan your first hike</h2>
+
+            <!-- REQUIRED: unordered list nested inside an ordered list -->
+            <ol class="steps">
+                <li>
+                    <strong>Pick a trail that fits you.</strong>
+                    Start short and fairly flat, and check the distance and elevation gain before you go.
+                </li>
+                <li>
+                    <strong>Check the weather and trail conditions.</strong>
+                    Conditions in the mountains can change quickly, so look again on the morning of your hike.
+                </li>
+                <li>
+                    <strong>Pack the essentials:</strong>
+                    <ul>
+                        <li>Plenty of water</li>
+                        <li>Layers, including a rain jacket</li>
+                        <li>Snacks for energy</li>
+                        <li>A map (and a charged phone)</li>
+                        <li>Sunscreen and sunglasses</li>
+                        <li>A small first-aid kit</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Tell someone your plan.</strong>
+                    Let a friend or family member know where you're going and when you'll be back.
+                </li>
+                <li>
+                    <strong>Leave no trace.</strong>
+                    Stay on the trail, pack out your trash, and leave nature the way you found it.
+                </li>
+            </ol>
+        </section>
+
+        <!-- REQUIRED: embedded YouTube video (responsive wrapper keeps a 16:9 shape) -->
+        <section id="video" class="section">
+            <h2>Watch: life on the trail</h2>
+            <p>Need some inspiration? Here's Outdoor Boys spending three days in an Arctic survival shelter.</p>
+            <div class="video-wrap">
+                <iframe src="https://www.youtube.com/embed/iys_pmJSp9M"
+                        title="3 Days in Arctic Survival Shelter - Solo Bushcraft Camping &amp; Blacksmithing"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <!-- REQUIRED: live, interactive Tableau Public visualization -->
+        <section id="data" class="section">
+            <h2>Explore the data</h2>
+            <p>Where is everyone hiking? Hover over and click around this dashboard to see how many people visit America's National Parks.</p>
+            <div class="tableau-wrap">
+                <!-- Tableau Public: "Visitors to the National Parks" by Alex McDaniel -->
+                <div class="tableauPlaceholder" id="vizNationalParks" style="position: relative">
+                    <noscript>
+                        <a href="https://public.tableau.com/app/profile/alex.mcdaniel/viz/NationalParksVisitation_17001480862160/VisitorstotheNationalParks">
+                            <img alt="Visitors to the National Parks" src="https://public.tableau.com/static/images/Na/NationalParksVisitation_17001480862160/VisitorstotheNationalParks/1_rss.png" style="border: none">
+                        </a>
+                    </noscript>
+                    <object class="tableauViz" style="display: none;">
+                        <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                        <param name="embed_code_version" value="3">
+                        <param name="site_root" value="">
+                        <param name="name" value="NationalParksVisitation_17001480862160/VisitorstotheNationalParks">
+                        <param name="tabs" value="no">
+                        <param name="toolbar" value="yes">
+                        <param name="static_image" value="https://public.tableau.com/static/images/Na/NationalParksVisitation_17001480862160/VisitorstotheNationalParks/1.png">
+                        <param name="animate_transition" value="yes">
+                        <param name="display_static_image" value="yes">
+                        <param name="display_spinner" value="yes">
+                        <param name="display_overlay" value="yes">
+                        <param name="display_count" value="yes">
+                        <param name="language" value="en-US">
+                    </object>
+                </div>
+                <script>
+                    var divElement = document.getElementById("vizNationalParks");
+                    var vizElement = divElement.getElementsByTagName("object")[0];
+                    vizElement.style.width = "100%";
+                    vizElement.style.height = Math.max(divElement.offsetWidth * 0.75, 500) + "px";
+                    var scriptElement = document.createElement("script");
+                    scriptElement.src = "https://public.tableau.com/javascripts/api/viz_v1.js";
+                    vizElement.parentNode.insertBefore(scriptElement, vizElement);
+                </script>
+            </div>
+        </section>
+
+        <!-- REQUIRED: on-page anchor ("Back to top" jumps to id="top") -->
+        <p class="back-to-top"><a href="#top">&uarr; Back to top</a></p>
+    </div>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Bloom Hartsfield</p>
+        <p class="credit">Dolomites photo: <a href="https://commons.wikimedia.org/wiki/File:The_Dolomites_from_Seceda.jpg">“The Dolomites from Seceda”</a> by BobTanGo, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    </footer>
+
+</body>
+</html>
