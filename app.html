@@ -270,9 +270,53 @@
     .status { flex-wrap: wrap; justify-content: center; }
     .credits ul { columns: 1; }
   }
+
+  /* Site navigation (links to Home, Scratch Page, Tallest Peak) */
+  .site-nav {
+    width: 100%;
+    background: var(--ink);
+  }
+  .site-nav ul {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: .8rem 1rem;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .4rem 1.6rem;
+    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .site-nav a {
+    color: #F7F1EA;
+    text-decoration: none;
+  }
+  .site-nav a:hover, .site-nav a:focus-visible {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .site-nav a[aria-current="page"] {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: var(--rust);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
 </style>
 </head>
 <body>
+<nav class="site-nav" aria-label="Site">
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="scratch.html">Scratch Page</a></li>
+    <li><a href="app.html" aria-current="page">Tallest Peak</a></li>
+  </ul>
+</nav>
 <header>
   <h1>Tallest Peak</h1>
   <p>Four mountains. Only one is the tallest. You have 3 lives. How far can you climb?</p>
